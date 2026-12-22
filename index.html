@@ -1,10 +1,31 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Football Brain</title>
 <style>
-body{margin:0;background:#08111f;color:#f4f7fb;font-family:Arial,sans-serif}main{max-width:720px;margin:auto;padding:16px}h1{color:#ffc83d;text-align:center}
-.panel{background:#111f33;border-radius:16px;padding:18px}button{border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px;background:#203650;color:#fff;cursor:pointer}
-button:disabled{opacity:.4}.wide{width:100%;margin-top:10px}.gold{background:#ffc83d;color:#172033}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
-.option{display:block;width:100%;text-align:left;margin-top:9px}.done,.correct{background:#176443}.wrong{background:#6b2630}.row{display:flex;justify-content:space-between;color:#a9b8cc}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,Arial,sans-serif;background:radial-gradient(circle at 50% -10%,#fff5,transparent 40%),repeating-linear-gradient(90deg,#0b5d32 0 60px,#0d6b39 60px 120px) fixed}
+main{max-width:560px;margin:auto;padding:16px}
+h1{text-align:center;font-size:clamp(28px,8vw,44px);font-style:italic;color:#ffd84d;text-shadow:0 3px 0 #9a5b00,0 0 24px #ffd84d88}
+h1::before{content:"🏟️";display:block;font-size:64px;font-style:normal;animation:bounce 1.6s infinite ease-in-out}
+@keyframes bounce{50%{transform:translateY(-10px)}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.panel{background:linear-gradient(160deg,#14284aee,#070f1fee);border:2px solid #ffd84d66;border-radius:24px;padding:20px;box-shadow:0 20px 50px #0009;animation:in .4s}
+h2{text-align:center;line-height:1.35}
+button{border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(#2d5488,#1c3760);box-shadow:0 4px 0 #0b1a33;transition:transform .1s,filter .2s}
+button:hover:enabled{filter:brightness(1.2)}
+button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 #0b1a33}
+button:disabled{cursor:default}
+.grid button:disabled{opacity:.35}
+.wide{width:100%;margin-top:14px}
+.gold{background:linear-gradient(#ffe27a,#ffac1f);color:#2b1a00;box-shadow:0 5px 0 #a86500;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.grid button{padding:14px 2px;border-radius:50px}
+.option{display:block;width:100%;text-align:left;margin-top:12px;animation:in .3s}
+.done,.correct{background:linear-gradient(#2fd47a,#138a4b)!important}
+.wrong{background:linear-gradient(#ff6b6b,#b3262f)!important}
+.row{display:flex;justify-content:space-between;color:#b9cbe6;margin-bottom:8px}
+#time{color:#ffd84d;font-size:22px}
+#msg{text-align:center;font-weight:700}
 </style></head><body><main><h1>⚽ FOOTBALL BRAIN</h1><section class="panel" id="app"></section></main>
 <script>
 const QUESTION_BANK=(()=>{
@@ -85,4 +106,4 @@ function finish(){
  btn("Home","wide",home);
 }
 home();
-</script></body></html>
+</script></body></html>  
