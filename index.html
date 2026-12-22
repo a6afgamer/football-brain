@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -153,6 +152,7 @@ const bank={
 ["How far is the penalty spot from the goal line?",["10 metres","11 metres","12 metres","9 metres"],1,"Hard"],
 ["What happens after a direct red card?",["Player is sent off","Free substitution","Corner kick","Penalty"],0,"Hard"]
 ]
+};
 
 const extraQuestions1 = [
 ["Which country won UEFA Euro 2020?",["England","Italy","Spain","Germany"],1,"Easy"],
@@ -257,25 +257,10 @@ const extraQuestions1 = [
 ["Which club won the 2024 Champions League final?",["Borussia Dortmund","Real Madrid","Bayern Munich","Manchester City"],1,"Medium"]
 ];
 
-};
 // Combine questions from every football category
 const allQuestions = [
   ...Object.values(bank).flat(),
   ...extraQuestions1
-];
-
-let questionDeck = [...allQuestions];
-
-for(let i=questionDeck.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [questionDeck[i],questionDeck[j]]=
-  [questionDeck[j],questionDeck[i]];
-}
-
-localStorage.setItem(
-  "fb-question-deck-v2",
-  JSON.stringify(questionDeck)
-);
 ];
 
 // Create and save one shuffled question deck
@@ -283,26 +268,23 @@ let questionDeck = JSON.parse(
   localStorage.getItem("fb-question-deck-v2") || "null"
 );
 
-if (!Array.isArray(questionDeck) ||
-    questionDeck.length !== allQuestions.length) {
-
+if (!Array.isArray(questionDeck) || questionDeck.length !== allQuestions.length) {
   questionDeck = [...allQuestions];
-
-  questionDeck.sort(() => Math.random() - 0.5);
-
+  for (let i = questionDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questionDeck[i], questionDeck[j]] = [questionDeck[j], questionDeck[i]];
+  }
   localStorage.setItem(
     "fb-question-deck-v2",
     JSON.stringify(questionDeck)
   );
 }
+
 let category="",level="",questions=[],current=0,score=0,timer=null,seconds=0,answered=false;
-
 let levelNumber=1;
-
 let unlockedLevel=Number(
   localStorage.getItem("fb-unlocked-level") || 1
 );
-
 unlockedLevel=Math.max(1,Math.min(100,unlockedLevel));
 const app=document.getElementById("app");
   
@@ -334,24 +316,23 @@ function home(){
 }
 
 function chooseLevel(c){
-category=c;
-app.innerHTML="<h2>"+c+"</h2><p class='small'>Choose difficulty</p>";
-["Easy","Medium","Hard"].forEach(l=>{
-let b=document.createElement("button");
-b.className="primary";b.textContent=l;
-b.onclick=()=>start(l);
-app.appendChild(b);
-});
-let back=document.createElement("button");back.textContent="← Back";back.onclick=home;app.appendChild(back);
+  category=c;
+  app.innerHTML="<h2>"+c+"</h2><p class='small'>Choose difficulty</p>";
+  ["Easy","Medium","Hard"].forEach(l=>{
+    let b=document.createElement("button");
+    b.className="primary";b.textContent=l;
+    b.onclick=()=>start(l);
+    app.appendChild(b);
+  });
+  let back=document.createElement("button");back.textContent="← Back";back.onclick=home;app.appendChild(back);
 }
+
 function startLevel(n){
   levelNumber=n;
-
   category="Mixed Football";
 
   // Each level gets its own 10-question section
   const start=(n-1)*10;
-
   questions=questionDeck.slice(start,start+10);
 
   current=0;
@@ -403,10 +384,7 @@ function show(){
 
   timer=setInterval(()=>{
     seconds--;
-
-    document.getElementById("timer").textContent=
-      "⏱ "+seconds+" seconds";
-
+    document.getElementById("timer").textContent="⏱ "+seconds+" seconds";
     if(seconds<=0){
       clearInterval(timer);
       answer(-1);
@@ -415,16 +393,31 @@ function show(){
 }
 
 function answer(i){
-if(answered)return;answered=true;clearInterval(timer);
-let q=questions[current];
-document.querySelectorAll("#answers button").forEach((b,j)=>{
-b.disabled=true;if(j===q[2])b.style.background="#188c50";
-if(j===i&&i!==q[2])b.style.background="#a83d45";
-});
-if(i===q[2]){score++;document.getElementById("feedback").textContent="✅ Correct!";}
-else document.getElementById("feedback").textContent="Correct answer: "+q[1][q[2]];
-document.getElementById("score").textContent="Score: "+score;
-let next=document.createElement("button");next.className="primary";next.textContent=current===9?"See Results":"Next Question";next.onclick=()=>{current++;if(current===10)result();else show();};app.appendChild(next);
+  if(answered)return;
+  answered=true;
+  clearInterval(timer);
+  let q=questions[current];
+  document.querySelectorAll("#answers button").forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q[2])b.style.background="#188c50";
+    if(j===i&&i!==q[2])b.style.background="#a83d45";
+  });
+  if(i===q[2]){
+    score++;
+    document.getElementById("feedback").textContent="✅ Correct!";
+  } else {
+    document.getElementById("feedback").textContent="Correct answer: "+q[1][q[2]];
+  }
+  document.getElementById("score").textContent="Score: "+score;
+  let next=document.createElement("button");
+  next.className="primary";
+  next.textContent=current===9?"See Results":"Next Question";
+  next.onclick=()=>{
+    current++;
+    if(current===10)result();
+    else show();
+  };
+  app.appendChild(next);
 }
 
 function result(){
@@ -434,7 +427,6 @@ function result(){
 
   if(passed && levelNumber===unlockedLevel && unlockedLevel<100){
     unlockedLevel++;
-
     localStorage.setItem(
       "fb-unlocked-level",
       unlockedLevel
@@ -443,15 +435,11 @@ function result(){
 
   app.innerHTML=`
     <h2>🏆 Level ${levelNumber} Completed!</h2>
-
     <h1 style="text-align:center;color:#39e879">
       ${score}/10
     </h1>
-
     <p class="small">${score*10}% correct</p>
-
     <h3>${passed ? "🎉 Level Passed!" : "Try Again!"}</h3>
-
     <p class="small">
       ${passed
         ? levelNumber===100
@@ -459,7 +447,6 @@ function result(){
           : "Next level unlocked!"
         : "You need at least 7 correct answers to unlock the next level."}
     </p>
-
     <p class="small">Unlocked levels: ${unlockedLevel}/100</p>
   `;
 
