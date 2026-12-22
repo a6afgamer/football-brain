@@ -264,6 +264,20 @@ const allQuestions = [
   ...extraQuestions1
 ];
 
+let questionDeck = [...allQuestions];
+
+for(let i=questionDeck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [questionDeck[i],questionDeck[j]]=
+  [questionDeck[j],questionDeck[i]];
+}
+
+localStorage.setItem(
+  "fb-question-deck-v2",
+  JSON.stringify(questionDeck)
+);
+];
+
 // Create and save one shuffled question deck
 let questionDeck = JSON.parse(
   localStorage.getItem("fb-question-deck-v2") || "null"
