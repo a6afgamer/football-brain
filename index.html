@@ -154,7 +154,26 @@ const bank={
 ["What happens after a direct red card?",["Player is sent off","Free substitution","Corner kick","Penalty"],0,"Hard"]
 ]
 };
+// Combine questions from every football category
+const allQuestions = Object.values(bank).flat();
 
+// Create and save one shuffled question deck
+let questionDeck = JSON.parse(
+  localStorage.getItem("fb-question-deck-v2") || "null"
+);
+
+if (!Array.isArray(questionDeck) ||
+    questionDeck.length !== allQuestions.length) {
+
+  questionDeck = [...allQuestions];
+
+  questionDeck.sort(() => Math.random() - 0.5);
+
+  localStorage.setItem(
+    "fb-question-deck-v2",
+    JSON.stringify(questionDeck)
+  );
+}
 let category="",level="",questions=[],current=0,score=0,timer=null,seconds=0,answered=false;
 
 let levelNumber=1;
@@ -207,19 +226,25 @@ let back=document.createElement("button");back.textContent="← Back";back.oncli
 function startLevel(n){
   levelNumber=n;
 
-  const categories=Object.keys(bank);
+  category="Mixed Football";
 
-  category=categories[Math.floor((n-1)/10)];
+  // Each level gets its own 10-question section
+  const start=(n-1)*10;
 
-  questions=[...bank[category]];
-
-  questions.sort(()=>Math.random()-0.5);
+  questions=questionDeck.slice(start,start+10);
 
   current=0;
   score=0;
-
-  // 20 seconds for every question
   seconds=20;
+
+  if(questions.length!==10){
+    app.innerHTML=`
+      <h2>More questions needed!</h2>
+      <p>We need 1,000 unique questions for 100 levels.</p>
+      <button onclick="home()">Back</button>
+    `;
+    return;
+  }
 
   show();
 }
