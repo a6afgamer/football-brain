@@ -156,17 +156,43 @@ const bank={
 };
 
 let category="",level="",questions=[],current=0,score=0,timer=null,seconds=0,answered=false;
+
+let levelNumber=1;
+
+let unlockedLevel=Number(
+  localStorage.getItem("fb-unlocked-level") || 1
+);
+
+unlockedLevel=Math.max(1,Math.min(100,unlockedLevel));
 const app=document.getElementById("app");
+  
 function home(){
-clearInterval(timer);
-app.innerHTML="<h2>Choose Your Category</h2><p class='small'>100 football questions • 10 per quiz</p>";
-Object.keys(bank).forEach(c=>{
-let b=document.createElement("button");
-b.textContent="⚽ "+c;
-b.onclick=()=>chooseLevel(c);
-app.appendChild(b);
-});
+  clearInterval(timer);
+
+  app.innerHTML=`
+    <h2>⚽ Football Brain</h2>
+    <p class="small">100 Levels • 10 Questions Each</p>
+    <h3>Unlocked: ${unlockedLevel}/100</h3>
+    <div id="levels"></div>
+  `;
+
+  const container=document.getElementById("levels");
+
+  for(let n=1;n<=100;n++){
+    let b=document.createElement("button");
+
+    b.textContent=n<=unlockedLevel
+      ? "⚽ Level "+n
+      : "🔒 Level "+n;
+
+    b.disabled=n>unlockedLevel;
+
+    b.onclick=()=>startLevel(n);
+
+    container.appendChild(b);
+  }
 }
+
 function chooseLevel(c){
 category=c;
 app.innerHTML="<h2>"+c+"</h2><p class='small'>Choose difficulty</p>";
@@ -178,33 +204,70 @@ app.appendChild(b);
 });
 let back=document.createElement("button");back.textContent="← Back";back.onclick=home;app.appendChild(back);
 }
-function start(l){
-  level=l;
-  score=0;
-  current=0;
+function startLevel(n){
+  levelNumber=n;
 
-  // Select all 10 questions from the category
+  const categories=Object.keys(bank);
+
+  category=categories[Math.floor((n-1)/10)];
+
   questions=[...bank[category]];
 
-  // Shuffle questions randomly
   questions.sort(()=>Math.random()-0.5);
+
+  current=0;
+  score=0;
+
+  // 20 seconds for every question
+  seconds=20;
 
   show();
 }
+
 function show(){
-clearInterval(timer);answered=false;seconds=level==="Easy"?20:level==="Medium"?15:10;
-let q=questions[current];
-app.innerHTML="<p class='small'>"+category+" • "+level+"</p><p class='small'>Question "+(current+1)+" / 10</p><div id='progress'><div id='bar'></div></div><p id='timer'>⏱ "+seconds+" seconds</p><h3 id='question'></h3><div id='answers'></div><p id='feedback' class='small'></p><p id='score'>Score: "+score+"</p>";
-document.getElementById("question").textContent=q[0];
-q[1].forEach((a,i)=>{
-let b=document.createElement("button");b.textContent=a;b.onclick=()=>answer(i);document.getElementById("answers").appendChild(b);
-});
-timer=setInterval(()=>{
-seconds--;
-document.getElementById("timer").textContent="⏱ "+seconds+" seconds";
-if(seconds<=0){clearInterval(timer);answer(-1);}
-},1000);
+  clearInterval(timer);
+  answered=false;
+
+  seconds=Math.max(10,20-Math.floor((levelNumber-1)/5));
+
+  let q=questions[current];
+
+  app.innerHTML=`
+    <p class="small">Football Brain • Level ${levelNumber}</p>
+    <p class="small">${category}</p>
+    <p class="small">Question ${current+1} / 10</p>
+    <div id="progress">
+      <div id="bar"></div>
+    </div>
+    <p id="timer">⏱ ${seconds} seconds</p>
+    <h3 id="question"></h3>
+    <div id="answers"></div>
+    <p id="feedback" class="small"></p>
+    <p id="score">Score: ${score}</p>
+  `;
+
+  document.getElementById("question").textContent=q[0];
+
+  q[1].forEach((a,i)=>{
+    let b=document.createElement("button");
+    b.textContent=a;
+    b.onclick=()=>answer(i);
+    document.getElementById("answers").appendChild(b);
+  });
+
+  timer=setInterval(()=>{
+    seconds--;
+
+    document.getElementById("timer").textContent=
+      "⏱ "+seconds+" seconds";
+
+    if(seconds<=0){
+      clearInterval(timer);
+      answer(-1);
+    }
+  },1000);
 }
+
 function answer(i){
 if(answered)return;answered=true;clearInterval(timer);
 let q=questions[current];
@@ -217,15 +280,62 @@ else document.getElementById("feedback").textContent="Correct answer: "+q[1][q[2
 document.getElementById("score").textContent="Score: "+score;
 let next=document.createElement("button");next.className="primary";next.textContent=current===9?"See Results":"Next Question";next.onclick=()=>{current++;if(current===10)result();else show();};app.appendChild(next);
 }
+
 function result(){
-clearInterval(timer);
-let key="fb-best-"+category+"-"+level;
-let best=Math.max(Number(localStorage.getItem(key)||0),score);
-localStorage.setItem(key,best);
-app.innerHTML="<h2>🏆 Quiz Completed!</h2><h1 style='text-align:center;color:#39e879'>"+score+"/10</h1><p class='small'>"+(score*10)+"% correct</p><p class='small'>Personal best: "+best+"/10</p>";
-let b=document.createElement("button");b.className="primary";b.textContent="Play Again";b.onclick=()=>start(level);app.appendChild(b);
-let c=document.createElement("button");c.textContent="Choose Category";c.onclick=home;app.appendChild(c);
+  clearInterval(timer);
+
+  let passed=score>=7;
+
+  if(passed && levelNumber===unlockedLevel && unlockedLevel<100){
+    unlockedLevel++;
+
+    localStorage.setItem(
+      "fb-unlocked-level",
+      unlockedLevel
+    );
+  }
+
+  app.innerHTML=`
+    <h2>🏆 Level ${levelNumber} Completed!</h2>
+
+    <h1 style="text-align:center;color:#39e879">
+      ${score}/10
+    </h1>
+
+    <p class="small">${score*10}% correct</p>
+
+    <h3>${passed ? "🎉 Level Passed!" : "Try Again!"}</h3>
+
+    <p class="small">
+      ${passed
+        ? levelNumber===100
+          ? "Congratulations! You completed all 100 levels!"
+          : "Next level unlocked!"
+        : "You need at least 7 correct answers to unlock the next level."}
+    </p>
+
+    <p class="small">Unlocked levels: ${unlockedLevel}/100</p>
+  `;
+
+  let b=document.createElement("button");
+  b.className="primary";
+  b.textContent="Play Again";
+  b.onclick=()=>startLevel(levelNumber);
+  app.appendChild(b);
+
+  if(passed && levelNumber<100){
+    let next=document.createElement("button");
+    next.textContent="Next Level";
+    next.onclick=()=>startLevel(levelNumber+1);
+    app.appendChild(next);
+  }
+
+  let c=document.createElement("button");
+  c.textContent="All Levels";
+  c.onclick=home;
+  app.appendChild(c);
 }
+
 home();
 </script>
 </body>
