@@ -3,165 +3,146 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Football Brain</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101820;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-header { text-align: center; padding: 25px 0; }
-header h1 { color: #39e879; font-size: 32px; }
-header p { color: #b9c5cc; }
-.container {
-  max-width: 480px;
-  margin: auto;
-  background: #202e38;
-  padding: 22px;
-  border-radius: 18px;
-}
-h2 { text-align: center; }
-button {
-  width: 100%;
-  padding: 15px;
-  margin: 7px 0;
-  border: 0;
-  border-radius: 10px;
-  background: #39e879;
-  color: #102018;
-  font-weight: bold;
-  font-size: 16px;
-  cursor: pointer;
-}
-button:disabled { opacity: .7; }
-.secondary {
-  background: #344651;
-  color: white;
-}
-#feedback { text-align: center; font-weight: bold; }
-#score { text-align: center; color: #39e879; }
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial;padding:20px}
+header{text-align:center;padding:20px 0}
+header h1{color:#39e879;font-size:30px}
+header p{color:#bdc9cf}
+.container{max-width:480px;margin:auto;background:#202e38;padding:22px;border-radius:18px}
+h2{text-align:center}
+.category{background:#344651;color:white}
+button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:10px;background:#39e879;color:#102018;font-size:16px;font-weight:bold}
+button:disabled{opacity:.6}
+#feedback,#score{text-align:center}
+#score{color:#39e879}
+.small{color:#b9c5cc;text-align:center}
 </style>
 </head>
 <body>
 <header>
 <h1>⚽ FOOTBALL BRAIN</h1>
-<p>How much do you know about football?</p>
+<p>Challenge your football knowledge!</p>
 </header>
 
-<div class="container">
-<h2 id="category">International Football</h2>
-<h3 id="question"></h3>
-<div id="answers"></div>
-<p id="feedback"></p>
-<p id="score">Score: 0</p>
-<button id="next" onclick="nextQuestion()" hidden>Next Question</button>
+<div class="container" id="app">
+<h2>Choose Your Category</h2>
+<p class="small">Select a category to begin</p>
+<div id="categories"></div>
 </div>
 
 <script>
-const questions = [
-{
-category:"Cristiano Ronaldo",
-q:"Which country does Cristiano Ronaldo represent?",
-a:["Spain","Portugal","Brazil","France"],c:1
-},
-{
-category:"Lionel Messi",
-q:"Which country won the 2022 FIFA World Cup with Messi?",
-a:["Argentina","Brazil","France","Germany"],c:0
-},
-{
-category:"Real Madrid",
-q:"What is Real Madrid's home stadium?",
-a:["Camp Nou","Old Trafford","Santiago Bernabeu","Anfield"],c:2
-},
-{
-category:"Barcelona",
-q:"What is Barcelona's famous nickname?",
-a:["The Blues","The Reds","The Red Devils","Barca"],c:3
-},
-{
-category:"Manchester United",
-q:"What is Manchester United's home stadium?",
-a:["Wembley","Old Trafford","Emirates","Anfield"],c:1
-},
-{
-category:"Champions League",
-q:"Which trophy is awarded to the UEFA Champions League winner?",
-a:["Golden Boot","European Cup","FA Cup","World Cup"],c:1
-},
-{
-category:"FIFA World Cup",
-q:"Which country won the 2018 FIFA World Cup?",
-a:["Croatia","Germany","France","Argentina"],c:2
-},
-{
-category:"Premier League",
-q:"Which country is the Premier League based in?",
-a:["Italy","England","Spain","Germany"],c:1
-},
-{
-category:"Football Legends",
-q:"Which player was known as the King of Football?",
-a:["Pele","Zidane","Beckham","Xavi"],c:0
-},
-{
-category:"Guess the Player",
-q:"Who is famous for the nickname CR7?",
-a:["Neymar","Mbappe","Cristiano Ronaldo","Messi"],c:2
-}
-];
+const data={
+"Ronaldo":[
+["Which country does Ronaldo represent?",["Portugal","Spain","Brazil","France"],0],
+["What is Ronaldo's famous shirt number?",["10","7","9","11"],1]
+],
+"Messi":[
+["Which country does Messi represent?",["Brazil","France","Argentina","Spain"],2],
+["Which club did Messi join in 2021?",["PSG","Chelsea","Juventus","Arsenal"],0]
+],
+"Real Madrid":[
+["What is Real Madrid's home stadium?",["Anfield","Old Trafford","Bernabeu","Camp Nou"],2],
+["Which country is Real Madrid from?",["Italy","Spain","Germany","France"],1]
+],
+"Barcelona":[
+["What is Barcelona's home stadium?",["Camp Nou","Wembley","Anfield","Bernabeu"],0],
+["Which country is Barcelona from?",["England","Portugal","Spain","France"],2]
+],
+"Manchester United":[
+["What is Manchester United's stadium?",["Emirates","Old Trafford","Anfield","Wembley"],1],
+["What is Manchester United's nickname?",["The Blues","The Reds","The Red Devils","The Lions"],2]
+],
+"Champions League":[
+["Which organisation runs the Champions League?",["FIFA","UEFA","AFC","CONMEBOL"],1],
+["What is the Champions League winner awarded?",["European Cup","FA Cup","World Cup","League Cup"],0]
+],
+"World Cup":[
+["Who won the 2022 FIFA World Cup?",["France","Brazil","Argentina","Germany"],2],
+["Which country won the 2018 World Cup?",["Croatia","France","Spain","Italy"],1]
+],
+"Premier League":[
+["The Premier League is based in which country?",["Spain","England","Italy","Germany"],1],
+["How many points is a league win worth?",["1","2","3","4"],2]
+],
+"Football Legends":[
+["Who was known as the King of Football?",["Pele","Zidane","Xavi","Beckham"],0],
+["Which country did Diego Maradona represent?",["Italy","Argentina","Brazil","France"],1]
+],
+"Guess the Player":[
+["Who is famous for the nickname CR7?",["Messi","Neymar","Ronaldo","Mbappe"],2],
+["Who is nicknamed La Pulga?",["Ronaldo","Messi","Pele","Zidane"],1]
+]
+};
 
-let current = 0;
-let points = 0;
+let questions=[],current=0,points=0;
 
-function showQuestion() {
- const q = questions[current];
- document.getElementById("category").textContent = q.category;
- document.getElementById("question").textContent =
-   (current+1)+"/"+questions.length+" - "+q.q;
- document.getElementById("answers").innerHTML = "";
- document.getElementById("feedback").textContent = "";
- document.getElementById("next").hidden = true;
-
- q.a.forEach((answer,index) => {
-   const btn = document.createElement("button");
-   btn.className = "secondary";
-   btn.textContent = answer;
-   btn.onclick = () => checkAnswer(index);
-   document.getElementById("answers").appendChild(btn);
- });
- document.getElementById("score").textContent = "Score: "+points;
+function home(){
+document.getElementById("app").innerHTML=
+'<h2>Choose Your Category</h2><p class="small">Select a category to begin</p><div id="categories"></div>';
+const box=document.getElementById("categories");
+Object.keys(data).forEach(name=>{
+let b=document.createElement("button");
+b.className="category";
+b.textContent="⚽ "+name;
+b.onclick=()=>start(name);
+box.appendChild(b);
+});
 }
 
-function checkAnswer(index) {
- const q = questions[current];
- document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
- if(index === q.c) {
-   points++;
-   document.getElementById("feedback").textContent = "✅ Correct!";
- } else {
-   document.getElementById("feedback").textContent =
-     "❌ Correct answer: "+q.a[q.c];
- }
- document.getElementById("score").textContent = "Score: "+points;
- document.getElementById("next").hidden = false;
+function start(category){
+questions=data[category];
+current=0;points=0;
+showQuestion(category);
 }
 
-function nextQuestion() {
- current++;
- if(current < questions.length) {
-   showQuestion();
- } else {
-   document.querySelector(".container").innerHTML =
-     "<h2>🏆 Quiz Completed!</h2><h3 style='text-align:center'>Your score: "+
-     points+"/"+questions.length+"</h3><button onclick='location.reload()'>Play Again</button>";
- }
+function showQuestion(category){
+let q=questions[current];
+document.getElementById("app").innerHTML=
+'<h2>'+category+'</h2>'+
+'<p class="small">Question '+(current+1)+' of '+questions.length+'</p>'+
+'<h3 id="question"></h3><div id="answers"></div>'+
+'<p id="feedback"></p><p id="score">Score: '+points+'</p>'+
+'<button id="next" hidden>Next Question</button>'+
+'<button class="category" id="home">Home</button>';
+document.getElementById("question").textContent=q[0];
+q[1].forEach((answer,index)=>{
+let b=document.createElement("button");
+b.className="category";b.textContent=answer;
+b.onclick=()=>check(index,category);
+document.getElementById("answers").appendChild(b);
+});
+document.getElementById("next").onclick=()=>next(category);
+document.getElementById("home").onclick=home;
 }
-showQuestion();
+
+function check(index,category){
+let q=questions[current];
+document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
+if(index===q[2]){
+points++;
+document.getElementById("feedback").textContent="✅ Correct!";
+}else{
+document.getElementById("feedback").textContent="❌ Correct answer: "+q[1][q[2]];
+}
+document.getElementById("score").textContent="Score: "+points;
+document.getElementById("next").hidden=false;
+}
+
+function next(category){
+current++;
+if(current<questions.length){showQuestion(category);}
+else{
+document.getElementById("app").innerHTML=
+'<h2>🏆 Quiz Completed!</h2>'+
+'<h3 class="small">Your score: '+points+'/'+questions.length+'</h3>'+
+'<button onclick="start(\''+category+'\')">Play Again</button>'+
+'<button class="category" onclick="home()">Choose Category</button>';
+}
+}
+home();
 </script>
 </body>
 </html>
