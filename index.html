@@ -1,475 +1,82 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Football Brain</title>
+
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Football Brain</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101820;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px 0}
-header h1{color:#39e879;font-size:30px}
-header p{color:#bdc9cf}
-.container{max-width:500px;margin:auto;background:#202e38;padding:22px;border-radius:20px}
-h2{text-align:center}
-button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:11px;background:#344651;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-button.primary{background:#39e879;color:#102018}
-button:disabled{opacity:.55}
-.small{text-align:center;color:#b9c5cc}
-#score{color:#39e879;text-align:center;font-size:18px}
-#timer{text-align:center;color:#ffcc66;font-weight:bold;font-size:20px}
-#question{line-height:1.5}
-#progress{height:8px;background:#344651;border-radius:8px;overflow:hidden}
-#bar{height:100%;width:0;background:#39e879}
-</style>
-</head>
-<body>
-<header>
-<h1>⚽ FOOTBALL BRAIN</h1>
-<p>Challenge your football knowledge!</p>
-</header>
-<div class="container" id="app"></div>
-
+body{margin:0;background:#08111f;color:#f4f7fb;font-family:Arial,sans-serif}main{max-width:720px;margin:auto;padding:16px}h1{color:#ffc83d;text-align:center}
+.panel{background:#111f33;border-radius:16px;padding:18px}button{border:0;border-radius:12px;padding:13px;font-weight:700;font-size:15px;background:#203650;color:#fff;cursor:pointer}
+button:disabled{opacity:.4}.wide{width:100%;margin-top:10px}.gold{background:#ffc83d;color:#172033}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.option{display:block;width:100%;text-align:left;margin-top:9px}.done,.correct{background:#176443}.wrong{background:#6b2630}.row{display:flex;justify-content:space-between;color:#a9b8cc}
+</style></head><body><main><h1>⚽ FOOTBALL BRAIN</h1><section class="panel" id="app"></section></main>
 <script>
-const bank={
-"Ronaldo":[
-["Which country does Ronaldo represent?",["Portugal","Spain","Brazil","France"],0,"Easy"],
-["What is Ronaldo's famous shirt number?",["10","7","9","11"],1,"Easy"],
-["In which country was Ronaldo born?",["Spain","Portugal","Brazil","Italy"],1,"Easy"],
-["Which club did Ronaldo join in 2003?",["Arsenal","Manchester United","Chelsea","Liverpool"],1,"Medium"],
-["Which club did Ronaldo join in 2009?",["Real Madrid","Barcelona","Juventus","PSG"],0,"Medium"],
-["What is Ronaldo's full name?",["Cristiano Ronaldo dos Santos Aveiro","Cristiano Messi Ronaldo","Ronaldo Silva","Cristiano Luis"],0,"Medium"],
-["Which award did Ronaldo win in 2008?",["Ballon d'Or","Golden Boy","Puskas Award","None"],0,"Medium"],
-["Against which country did Ronaldo score his first World Cup goal?",["Spain","Iran","Germany","Morocco"],1,"Hard"],
-["Which club did Ronaldo join in 2018?",["Juventus","Inter","AC Milan","Napoli"],0,"Hard"],
-["What is Ronaldo's international team nickname?",["Seleção","La Roja","Azzurri","Les Bleus"],0,"Hard"]
-],
-"Messi":[
-["Which country does Messi represent?",["Brazil","France","Argentina","Spain"],2,"Easy"],
-["What is Messi's famous shirt number?",["7","10","9","11"],1,"Easy"],
-["Where was Messi born?",["Rosario","Madrid","Paris","Lisbon"],0,"Easy"],
-["Which club did Messi play for most of his career?",["Barcelona","Chelsea","Juventus","Bayern"],0,"Medium"],
-["Which country won the 2022 World Cup with Messi?",["Brazil","Argentina","France","Germany"],1,"Medium"],
-["Which club did Messi join in 2021?",["PSG","Arsenal","Liverpool","Roma"],0,"Medium"],
-["What is Messi's nickname?",["The Pharaoh","La Pulga","The King","El Matador"],1,"Medium"],
-["Which year did Messi win his first senior Ballon d'Or?",["2007","2009","2011","2015"],1,"Hard"],
-["Which club did Messi join after PSG?",["Inter Miami","LA Galaxy","New York City","Al Hilal"],0,"Hard"],
-["What position is Messi primarily known for?",["Goalkeeper","Attacking forward","Centre-back","Defensive midfielder"],1,"Hard"]
-],
-"Real Madrid":[
-["What is Real Madrid's home stadium?",["Anfield","Bernabeu","Camp Nou","Old Trafford"],1,"Easy"],
-["Which country is Real Madrid from?",["Italy","Spain","Germany","France"],1,"Easy"],
-["What colour is Real Madrid's traditional home kit?",["Blue","White","Red","Green"],1,"Easy"],
-["What is Real Madrid's nickname?",["The Whites","The Blues","The Reds","The Lions"],0,"Medium"],
-["Which former player is known as the club's legendary number 7?",["Raul","Puyol","Xavi","Iniesta"],0,"Medium"],
-["Who coached Real Madrid during the 2022 Champions League win?",["Pep Guardiola","Carlo Ancelotti","Jose Mourinho","Zidane"],1,"Medium"],
-["What is the name of Real Madrid's youth academy?",["La Fabrica","La Masia","Cobham","Carrington"],0,"Hard"],
-["Which goalkeeper made the famous saves in the 2022 final?",["Courtois","Casillas","Navas","Buffon"],0,"Hard"],
-["Who scored the winning goal in the 2014 Champions League final?",["Ramos","Bale","Marcelo","Ronaldo"],1,"Hard"],
-["Which city is Real Madrid based in?",["Barcelona","Madrid","Seville","Valencia"],1,"Easy"]
-],
-"Barcelona":[
-["What is Barcelona's home stadium?",["Camp Nou","Wembley","Anfield","Bernabeu"],0,"Easy"],
-["Which country is Barcelona from?",["England","Portugal","Spain","France"],2,"Easy"],
-["What is Barcelona's nickname?",["Los Blancos","Blaugrana","The Reds","The Blues"],1,"Easy"],
-["Which legendary midfielder wore number 6 for Barcelona?",["Xavi","Iniesta","Puyol","Busquets"],0,"Medium"],
-["What is Barcelona's youth academy called?",["La Fabrica","La Masia","Carrington","Cobham"],1,"Medium"],
-["Who scored the famous winning goal in the 2009 Champions League final?",["Messi","Eto'o","Henry","Xavi"],1,"Medium"],
-["Which club did Barcelona beat in the 2015 Champions League final?",["Juventus","Real Madrid","Chelsea","Bayern"],0,"Hard"],
-["Who coached Barcelona during their 2015 Champions League win?",["Guardiola","Luis Enrique","Koeman","Valverde"],1,"Hard"],
-["Which former Barcelona captain was known as Tarzan?",["Puyol","Xavi","Pique","Iniesta"],0,"Hard"],
-["What are Barcelona's traditional colours?",["Blue and red","White and black","Green and white","Yellow and blue"],0,"Easy"]
-],
-"Manchester United":[
-["What is Manchester United's stadium?",["Emirates","Old Trafford","Anfield","Wembley"],1,"Easy"],
-["What is Manchester United's nickname?",["The Red Devils","The Blues","The Lions","The Eagles"],0,"Easy"],
-["Which country is Manchester United from?",["Spain","Italy","England","Germany"],2,"Easy"],
-["Who was Manchester United's famous long-serving manager?",["Alex Ferguson","Arsene Wenger","Pep Guardiola","Jose Mourinho"],0,"Medium"],
-["Which year did United win the 1999 Champions League?",["1998","1999","2000","2001"],1,"Medium"],
-["Who scored United's second goal in the 1999 final?",["Solskjaer","Sheringham","Beckham","Giggs"],0,"Medium"],
-["What is United's home stadium nickname?",["The Theatre of Dreams","The Fortress","The Bridge","The Cathedral"],0,"Medium"],
-["Which former United player was known as the Welsh Wizard?",["Ryan Giggs","Paul Scholes","Roy Keane","Gary Neville"],0,"Hard"],
-["Who scored United's goal in the 2008 Champions League final?",["Ronaldo","Rooney","Tevez","Ferdinand"],0,"Hard"],
-["What is Manchester United's home kit colour?",["Red","Blue","Yellow","Green"],0,"Easy"]
-],
-"Champions League":[
-["Which organisation runs the Champions League?",["FIFA","UEFA","AFC","CONMEBOL"],1,"Easy"],
-["What is the Champions League trophy nicknamed?",["Big Ears","The Globe","The Crown","The Shield"],0,"Easy"],
-["Which stage comes before the final?",["Semi-final","Group draw","Round of 64","Qualifying only"],0,"Easy"],
-["Which country is UEFA based in?",["Switzerland","Brazil","Japan","Canada"],0,"Medium"],
-["What is the competition's famous anthem called?",["Champions League Anthem","Football Forever","UEFA Song","The Victory Song"],0,"Medium"],
-["Which club won the 2020 final?",["Bayern Munich","PSG","Liverpool","Chelsea"],0,"Medium"],
-["Which club won the 2023 final?",["Manchester City","Inter","Real Madrid","Barcelona"],0,"Medium"],
-["Which club won the first European Cup in 1956?",["Real Madrid","Milan","Benfica","Barcelona"],0,"Hard"],
-["Where was the 2024 final played?",["Wembley Stadium","Bernabeu","Paris","Munich"],0,"Hard"],
-["Which club won the 2021 final?",["Chelsea","Manchester City","PSG","Real Madrid"],0,"Hard"]
-],
-"World Cup":[
-["Who won the 2022 FIFA World Cup?",["France","Brazil","Argentina","Germany"],2,"Easy"],
-["Which country won the 2018 World Cup?",["Croatia","France","Spain","Italy"],1,"Easy"],
-["How often is the men's World Cup normally held?",["Every 2 years","Every 4 years","Every 5 years","Every year"],1,"Easy"],
-["Which country hosted the 2014 World Cup?",["Brazil","Russia","South Africa","Germany"],0,"Medium"],
-["Which country won the 2010 World Cup?",["Spain","Netherlands","Germany","Italy"],0,"Medium"],
-["Who won the 2006 World Cup?",["Italy","France","Brazil","Portugal"],0,"Medium"],
-["Which country has won the most men's World Cups?",["Germany","Argentina","Brazil","Italy"],2,"Hard"],
-["Who scored the winning goal in the 2010 final?",["Iniesta","Villa","Torres","Xavi"],0,"Hard"],
-["Which country hosted the 1998 World Cup?",["France","USA","Japan","Mexico"],0,"Hard"],
-["Which country reached the 2022 final against Argentina?",["France","Croatia","Morocco","Brazil"],0,"Easy"]
-],
-"Premier League":[
-["The Premier League is based in which country?",["Spain","England","Italy","Germany"],1,"Easy"],
-["How many points is a league win worth?",["1","2","3","4"],2,"Easy"],
-["How many teams compete in a Premier League season?",["18","20","22","16"],1,"Easy"],
-["Which club is known as the Gunners?",["Arsenal","Chelsea","Everton","Liverpool"],0,"Medium"],
-["Which club plays at Anfield?",["Liverpool","Manchester City","Arsenal","Tottenham"],0,"Medium"],
-["Which club is nicknamed the Citizens?",["Manchester City","Manchester United","Newcastle","Leeds"],0,"Medium"],
-["Who scored the Premier League's first goal?",["Brian Deane","Alan Shearer","Eric Cantona","Ian Wright"],0,"Hard"],
-["Which club completed the 2003-04 league season unbeaten?",["Arsenal","Chelsea","Liverpool","United"],0,"Hard"],
-["What is the name of Tottenham's stadium?",["Tottenham Hotspur Stadium","Anfield","Goodison Park","Stamford Bridge"],0,"Hard"],
-["Which club is nicknamed the Toffees?",["Everton","Arsenal","West Ham","Leicester"],0,"Easy"]
-],
-"Football Legends":[
-["Who was known as the King of Football?",["Pele","Zidane","Xavi","Beckham"],0,"Easy"],
-["Which country did Diego Maradona represent?",["Italy","Argentina","Brazil","France"],1,"Easy"],
-["Which country did Zinedine Zidane represent?",["France","Spain","Italy","Portugal"],0,"Easy"],
-["Which player was nicknamed O Fenomeno?",["Ronaldo Nazario","Ronaldinho","Rivaldo","Kaka"],0,"Medium"],
-["Which country did Johan Cruyff represent?",["Netherlands","Germany","Belgium","Denmark"],0,"Medium"],
-["Which legendary goalkeeper was nicknamed Lev Yashin?",["Black Spider","White Eagle","The Wall","The Cat"],0,"Medium"],
-["Which country did George Best represent?",["Northern Ireland","England","Scotland","Wales"],0,"Medium"],
-["Which club did Paolo Maldini spend most of his career at?",["AC Milan","Inter","Juventus","Roma"],0,"Hard"],
-["Which player was known as Il Divin Codino?",["Roberto Baggio","Del Piero","Totti","Pirlo"],0,"Hard"],
-["Which country did Eusebio represent?",["Portugal","Brazil","Spain","Angola"],0,"Hard"]
-],
-"Football Rules":[
-["How many players does a team start with on the pitch?",["9","10","11","12"],2,"Easy"],
-["How long is a normal match, excluding added time?",["80 minutes","90 minutes","100 minutes","60 minutes"],1,"Easy"],
-["What card means a player is sent off?",["Yellow","Red","Blue","Green"],1,"Easy"],
-["What is awarded for a foul inside the penalty area?",["Corner","Penalty kick","Throw-in","Goal kick"],1,"Medium"],
-["How many assistant referees normally work on the touchlines?",["1","2","3","4"],1,"Medium"],
-["What is the minimum number of players a team needs to continue?",["5","6","7","8"],2,"Medium"],
-["Can a player be offside directly from a throw-in?",["Yes","No","Only sometimes","Only in extra time"],1,"Medium"],
-["What is the radius of the centre circle?",["9.15 metres","5 metres","11 metres","7 metres"],0,"Hard"],
-["How far is the penalty spot from the goal line?",["10 metres","11 metres","12 metres","9 metres"],1,"Hard"],
-["What happens after a direct red card?",["Player is sent off","Free substitution","Corner kick","Penalty"],0,"Hard"]
-]
-};
-
-const extraQuestions1 = [
-["Which country won UEFA Euro 2020?",["England","Italy","Spain","Germany"],1,"Easy"],
-["Which club is known as the Old Lady?",["AC Milan","Juventus","Roma","Napoli"],1,"Easy"],
-["Which position usually wears number 1?",["Striker","Goalkeeper","Winger","Midfielder"],1,"Easy"],
-["Which country hosted the 2010 World Cup?",["Brazil","South Africa","Russia","France"],1,"Easy"],
-["Which club plays at Stamford Bridge?",["Chelsea","Arsenal","Liverpool","Everton"],0,"Easy"],
-["What is a hat-trick in football?",["Three goals by one player","Three assists","Three yellow cards","Three saves"],0,"Easy"],
-["Which country is Bayern Munich from?",["Austria","Germany","Switzerland","France"],1,"Easy"],
-["Which player is famous for the nickname Zizou?",["Zidane","Ronaldo","Ronaldinho","Kaka"],0,"Easy"],
-["Which country won UEFA Euro 2016?",["Portugal","France","Germany","Italy"],0,"Easy"],
-["Which club is associated with the nickname The Reds in England?",["Liverpool","Chelsea","Arsenal","Everton"],0,"Easy"],
-["How many minutes are normally played in one half?",["30","40","45","50"],2,"Easy"],
-["What is awarded when the ball crosses the goal line after touching a defender, without a goal being scored?",["Throw-in","Corner kick","Penalty","Kick-off"],1,"Easy"],
-["Which country does Neymar represent?",["Argentina","Brazil","Portugal","Colombia"],1,"Easy"],
-["Which club is based in Turin?",["Juventus","Barcelona","Bayern Munich","Ajax"],0,"Easy"],
-["What is the name of the award given to the best player at the World Cup?",["Golden Boot","Golden Ball","Golden Glove","Fair Play Award"],1,"Easy"],
-["Which country won the 2014 World Cup?",["Argentina","Germany","Brazil","Netherlands"],1,"Easy"],
-["Which club is known as the Red Devils in Germany?",["Bayern Munich","Manchester United","Kaiserslautern","Dortmund"],2,"Medium"],
-["Who is known as El Niño?",["Fernando Torres","David Villa","Sergio Ramos","Andres Iniesta"],0,"Medium"],
-["Which country does Mohamed Salah represent?",["Morocco","Egypt","Tunisia","Algeria"],1,"Easy"],
-["Which club plays at Signal Iduna Park?",["Bayern Munich","Borussia Dortmund","RB Leipzig","Schalke"],1,"Medium"],
-["Who won the 2018 Champions League final?",["Liverpool","Real Madrid","Juventus","Bayern Munich"],1,"Medium"],
-["Which country won the first FIFA Women's World Cup in 1991?",["Germany","USA","Norway","China"],1,"Medium"],
-["What is the name of the football governing body in South America?",["AFC","CAF","CONMEBOL","CONCACAF"],2,"Medium"],
-["Which player scored the fastest goal in World Cup history?",["Hakan Sukur","Ronaldo Nazario","Miroslav Klose","Lionel Messi"],0,"Hard"],
-["Which club did Thierry Henry join from Arsenal in 2007?",["Barcelona","Chelsea","Juventus","Real Madrid"],0,"Medium"],
-["Which country won UEFA Euro 2004?",["Portugal","Greece","France","Czech Republic"],1,"Medium"],
-["Which goalkeeper captained Italy during their 2006 World Cup win?",["Dida","Gianluigi Buffon","Iker Casillas","Petr Cech"],1,"Medium"],
-["Which club won the 2012 Champions League final?",["Bayern Munich","Chelsea","Barcelona","Real Madrid"],1,"Medium"],
-["Who scored the winning goal in the 2002 World Cup final?",["Rivaldo","Ronaldo Nazario","Ronaldinho","Cafu"],1,"Medium"],
-["Which country hosted the 2002 World Cup alongside South Korea?",["China","Japan","Australia","Thailand"],1,"Easy"],
-["Which club is nicknamed the Yellow Submarine?",["Valencia","Villarreal","Sevilla","Atletico Madrid"],1,"Medium"],
-["Who was the first African player to win the Ballon d'Or?",["Samuel Eto'o","George Weah","Didier Drogba","Yaya Toure"],1,"Hard"],
-["Which country does Luka Modric represent?",["Serbia","Croatia","Slovenia","Bosnia"],1,"Easy"],
-["Which club did Andrea Pirlo join after leaving AC Milan in 2011?",["Inter Milan","Juventus","Roma","Napoli"],1,"Medium"],
-["Who scored the winning goal in the 2008 Champions League final?",["Frank Lampard","John Terry","Didier Drogba","No winner in normal time or extra time"],3,"Hard"],
-["Which country won the 1994 World Cup?",["Brazil","Italy","Germany","Argentina"],0,"Medium"],
-["Which player was nicknamed The Divine Ponytail?",["Roberto Baggio","Francesco Totti","Alessandro Del Piero","Gianluca Vialli"],0,"Hard"],
-["Which club is based in Amsterdam?",["Ajax","PSV","Feyenoord","AZ Alkmaar"],0,"Easy"],
-["What does VAR stand for?",["Video Assistant Referee","Virtual Action Review","Verified Assistant Rule","Video Attack Replay"],0,"Easy"],
-["Which country does Son Heung-min represent?",["Japan","South Korea","China","Thailand"],1,"Easy"],
-["Which club won the 2016 Premier League title?",["Leicester City","Chelsea","Arsenal","Tottenham"],0,"Medium"],
-["Which team is known as the Magpies?",["Newcastle United","West Ham","Everton","Aston Villa"],0,"Medium"],
-["Who was the manager of Leicester City during their 2015-16 title win?",["Claudio Ranieri","Jose Mourinho","Brendan Rodgers","Carlo Ancelotti"],0,"Medium"],
-["Which country won the 2000 European Championship?",["Italy","France","Portugal","Netherlands"],1,"Medium"],
-["Which player scored the famous solo goal against England in the 1986 World Cup?",["Pele","Diego Maradona","Zico","Gary Lineker"],1,"Medium"],
-["Which club won the first Premier League season in 1992-93?",["Arsenal","Manchester United","Blackburn Rovers","Liverpool"],1,"Medium"],
-["Which nation won the 1998 World Cup final?",["Brazil","France","Germany","Croatia"],1,"Easy"],
-["Which club is nicknamed The Giallorossi?",["Roma","Juventus","Lazio","Napoli"],0,"Hard"],
-["Which country does Erling Haaland represent?",["Sweden","Denmark","Norway","Finland"],2,"Easy"],
-["Which team did Manchester City beat in the 2023 Champions League final?",["Real Madrid","Inter Milan","Bayern Munich","PSG"],1,"Medium"],
-["Which player won the 2006 World Cup Golden Ball?",["Zinedine Zidane","Fabio Cannavaro","Andrea Pirlo","Miroslav Klose"],0,"Hard"],
-["Which country hosted the 1990 World Cup?",["Italy","Spain","Mexico","USA"],0,"Medium"],
-["Which club is nicknamed the Rossoneri?",["Inter Milan","AC Milan","Roma","Napoli"],1,"Medium"],
-["Who scored the winning goal for Spain in the 2010 World Cup final?",["David Villa","Fernando Torres","Andres Iniesta","Xavi"],2,"Medium"],
-["Which player is known as The Atomic Flea?",["Lionel Messi","Sergio Aguero","Carlos Tevez","Angel Di Maria"],0,"Hard"],
-["Which country won the 1982 World Cup?",["West Germany","Italy","Brazil","Argentina"],1,"Medium"],
-["Which club did David Beckham join after leaving Manchester United?",["Real Madrid","Chelsea","Barcelona","Arsenal"],0,"Medium"],
-["Which team won the 2019 Champions League final?",["Tottenham","Liverpool","Ajax","Barcelona"],1,"Easy"],
-["Which country does Sadio Mane represent?",["Ghana","Senegal","Nigeria","Cameroon"],1,"Easy"],
-["Which stadium is home to Arsenal?",["Old Trafford","Emirates Stadium","Anfield","Stamford Bridge"],1,"Easy"],
-["Which player won the 2018 Ballon d'Or?",["Cristiano Ronaldo","Luka Modric","Lionel Messi","Antoine Griezmann"],1,"Medium"],
-["Which club won the 2013 Champions League final?",["Borussia Dortmund","Bayern Munich","Barcelona","Chelsea"],1,"Medium"],
-["Which country won the 2008 European Championship?",["Germany","Spain","Italy","Russia"],1,"Medium"],
-["Which team is known as the Black and Yellows?",["Borussia Dortmund","Bayern Munich","Chelsea","Inter Milan"],0,"Easy"],
-["Which player scored the winning goal in the 1966 World Cup final?",["Geoff Hurst","Bobby Charlton","Pele","Eusebio"],0,"Hard"],
-["Which country won the 1978 World Cup?",["Brazil","Argentina","Netherlands","Italy"],1,"Medium"],
-["Which club did Ronaldinho join after leaving Barcelona?",["AC Milan","Chelsea","Manchester United","Bayern Munich"],0,"Medium"],
-["Which team won the 2010 Champions League final?",["Inter Milan","Bayern Munich","Barcelona","Manchester United"],0,"Medium"],
-["Which country does Gareth Bale represent?",["Scotland","Wales","England","Ireland"],1,"Easy"],
-["Which club is nicknamed The Eagles in Portugal?",["Benfica","Porto","Sporting CP","Braga"],0,"Medium"],
-["Which player won the 2014 World Cup Golden Boot?",["Lionel Messi","James Rodriguez","Thomas Muller","Neymar"],1,"Hard"],
-["Which country won the 1966 World Cup?",["England","Germany","Brazil","Italy"],0,"Easy"],
-["What is the name of the award for the top scorer at the World Cup?",["Golden Ball","Golden Boot","Golden Glove","Silver Star"],1,"Easy"],
-["Which club won the 2017 Europa League?",["Ajax","Manchester United","Sevilla","Chelsea"],1,"Medium"],
-["Which country does Antoine Griezmann represent?",["Belgium","France","Spain","Switzerland"],1,"Easy"],
-["Which club is nicknamed The Foxes?",["Leicester City","Wolves","Everton","West Ham"],0,"Easy"],
-["Which goalkeeper won the 2018 World Cup Golden Glove?",["Hugo Lloris","Thibaut Courtois","Danijel Subasic","Kasper Schmeichel"],1,"Hard"],
-["Which country won the 1992 European Championship?",["Denmark","Germany","Netherlands","Sweden"],0,"Medium"],
-["Which club is based in Lisbon and plays at Estadio Jose Alvalade?",["Benfica","Porto","Sporting CP","Braga"],2,"Hard"],
-["Who scored the winning goal in the 2014 Champions League final?",["Gareth Bale","Sergio Ramos","Cristiano Ronaldo","Angel Di Maria"],0,"Medium"],
-["Which country does Riyad Mahrez represent?",["Egypt","Algeria","Morocco","Tunisia"],1,"Easy"],
-["Which club won the 2018 Europa League?",["Atletico Madrid","Marseille","Arsenal","Chelsea"],0,"Medium"],
-["Which player was nicknamed The King of Rome?",["Francesco Totti","Paolo Maldini","Alessandro Nesta","Andrea Pirlo"],0,"Hard"],
-["Which country won the 1958 World Cup?",["Brazil","Sweden","France","Hungary"],0,"Medium"],
-["Which club is known as The Toffees?",["Everton","Liverpool","Newcastle","Leeds United"],0,"Easy"],
-["Which player scored a hat-trick in the 2022 World Cup final?",["Kylian Mbappe","Lionel Messi","Olivier Giroud","Angel Di Maria"],0,"Medium"],
-["Which team won the 2021 Copa America?",["Brazil","Argentina","Uruguay","Chile"],1,"Medium"],
-["Which country does Achraf Hakimi represent?",["Algeria","Morocco","Tunisia","Senegal"],1,"Easy"],
-["Which club won the 2019 Premier League title?",["Liverpool","Manchester City","Chelsea","Tottenham"],1,"Medium"],
-["Which player was known as The Kaiser?",["Franz Beckenbauer","Gerd Muller","Lothar Matthaus","Karl-Heinz Rummenigge"],0,"Hard"],
-["Which country won the 1970 World Cup?",["Italy","Brazil","Germany","England"],1,"Medium"],
-["Which club did Zlatan Ibrahimovic join after PSG?",["Manchester United","Arsenal","Liverpool","Chelsea"],0,"Medium"],
-["Which team won the 2020 Europa League?",["Sevilla","Inter Milan","Manchester United","Roma"],0,"Medium"],
-["Which country does Virgil van Dijk represent?",["Belgium","Netherlands","Denmark","Germany"],1,"Easy"],
-["Which club plays at Celtic Park?",["Rangers","Celtic","Aberdeen","Hearts"],1,"Easy"],
-["Which player won the 2002 Ballon d'Or?",["Ronaldo Nazario","Zinedine Zidane","Rivaldo","Roberto Carlos"],0,"Hard"],
-["Which country won the 1986 World Cup?",["Argentina","West Germany","Brazil","France"],0,"Medium"],
-["Which club won the 2022 Europa League?",["Eintracht Frankfurt","Rangers","Sevilla","West Ham"],0,"Hard"],
-["Which player is known as The Special One?",["Jose Mourinho","Pep Guardiola","Carlo Ancelotti","Jurgen Klopp"],0,"Easy"],
-["Which club won the 2024 Champions League final?",["Borussia Dortmund","Real Madrid","Bayern Munich","Manchester City"],1,"Medium"]
-];
-
-// Combine questions from every football category
-const allQuestions = [
-  ...Object.values(bank).flat(),
-  ...extraQuestions1
-];
-
-// Create and save one shuffled question deck
-let questionDeck = JSON.parse(
-  localStorage.getItem("fb-question-deck-v2") || "null"
-);
-
-if (!Array.isArray(questionDeck) || questionDeck.length !== allQuestions.length) {
-  questionDeck = [...allQuestions];
-  for (let i = questionDeck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [questionDeck[i], questionDeck[j]] = [questionDeck[j], questionDeck[i]];
-  }
-  localStorage.setItem(
-    "fb-question-deck-v2",
-    JSON.stringify(questionDeck)
-  );
-}
-
-let category="",level="",questions=[],current=0,score=0,timer=null,seconds=0,answered=false;
-let levelNumber=1;
-let unlockedLevel=Number(
-  localStorage.getItem("fb-unlocked-level") || 1
-);
-unlockedLevel=Math.max(1,Math.min(100,unlockedLevel));
-const app=document.getElementById("app");
-  
+const QUESTION_BANK=(()=>{
+const R=s=>s.trim().split(';').map(x=>x.trim().split(','));
+const WC=R(`1930,Uruguay,Uruguay,Argentina;1934,Italy,Italy,Czechoslovakia;1938,France,Italy,Hungary;1950,Brazil,Uruguay,Brazil;1954,Switzerland,West Germany,Hungary;1958,Sweden,Brazil,Sweden;1962,Chile,Brazil,Czechoslovakia;1966,England,England,West Germany;1970,Mexico,Brazil,Italy;1974,West Germany,West Germany,Netherlands;1978,Argentina,Argentina,Netherlands;1982,Spain,Italy,West Germany;1986,Mexico,Argentina,West Germany;1990,Italy,West Germany,Argentina;1994,United States,Brazil,Italy;1998,France,France,Brazil;2002,South Korea and Japan,Brazil,Germany;2006,Germany,Italy,France;2010,South Africa,Spain,Netherlands;2014,Brazil,Germany,Argentina;2018,Russia,France,Croatia;2022,Qatar,Argentina,France;2026,USA Canada and Mexico,Spain,Argentina`);
+const EU=R(`1960,France,Soviet Union,Yugoslavia;1964,Spain,Spain,Soviet Union;1968,Italy,Italy,Yugoslavia;1972,Belgium,West Germany,Soviet Union;1976,Yugoslavia,Czechoslovakia,West Germany;1980,Italy,West Germany,Belgium;1984,France,France,Spain;1988,West Germany,Netherlands,Soviet Union;1992,Sweden,Denmark,Germany;1996,England,Germany,Czech Republic;2000,Belgium and Netherlands,France,Italy;2004,Portugal,Greece,Portugal;2008,Austria and Switzerland,Spain,Germany;2012,Poland and Ukraine,Spain,Italy;2016,France,Portugal,France;2020,Several European countries,Italy,England;2024,Germany,Spain,England`);
+const K={R:'Real Madrid',B:'Barcelona',M:'AC Milan',I:'Inter Milan',Y:'Bayern Munich',L:'Liverpool',A:'Ajax',J:'Juventus',F:'Benfica',U:'Manchester United',C:'Chelsea',P:'Paris Saint-Germain',D:'Borussia Dortmund',T:'Atlético Madrid',V:'Valencia',O:'Porto',N:'Nottingham Forest',H:'Hamburg',W:'Manchester City',G:'Arsenal'};
+const CL='R,Reims;R,Fiorentina;R,M;R,Reims;R,Eintracht Frankfurt;F,B;F,R;M,F;I,R;I,F;R,Partizan;Celtic,I;U,F;M,A;Feyenoord,Celtic;A,Panathinaikos;A,I;A,J;Y,T;Y,Leeds United;Y,Saint-Étienne;L,Borussia Mönchengladbach;L,Club Brugge;N,Malmö;N,H;L,R;Aston Villa,Y;H,J;L,Roma;J,L;Steaua București,B;O,Y;PSV Eindhoven,F;M,Steaua București;M,F;Red Star Belgrade,Marseille;B,Sampdoria;Marseille,M;M,B;A,M;J,A;D,J;R,J;U,Y;R,V;Y,V;R,Bayer Leverkusen;M,J;O,Monaco;L,M;B,G;M,L;U,C;B,U;I,Y;B,U;C,Y;Y,D;R,T;B,J;R,T;R,J;R,L;L,Tottenham;Y,P;C,W;R,L;W,I;R,D;P,I;P,G'.split(';').map((x,i)=>[1956+i,...x.split(',').map(t=>K[t]||t)]);
+const CLUB=R(`Real Madrid,Madrid,Spain,Santiago Bernabéu;Barcelona,Barcelona,Spain,Camp Nou;Atlético Madrid,Madrid,Spain,Metropolitano;Valencia,Valencia,Spain,Mestalla;Sevilla,Seville,Spain,Ramón Sánchez-Pizjuán;Athletic Club,Bilbao,Spain,San Mamés;Villarreal,Villarreal,Spain,Estadio de la Cerámica;Manchester United,Manchester,England,Old Trafford;Manchester City,Manchester,England,Etihad Stadium;Liverpool,Liverpool,England,Anfield;Arsenal,London,England,Emirates Stadium;Chelsea,London,England,Stamford Bridge;Tottenham,London,England,Tottenham Hotspur Stadium;Newcastle United,Newcastle,England,St James' Park;Aston Villa,Birmingham,England,Villa Park;Leeds United,Leeds,England,Elland Road;Wolves,Wolverhampton,England,Molineux;Sunderland,Sunderland,England,Stadium of Light;Bayern Munich,Munich,Germany,Allianz Arena;Borussia Dortmund,Dortmund,Germany,Signal Iduna Park;Schalke 04,Gelsenkirchen,Germany,Veltins-Arena;Hamburg,Hamburg,Germany,Volksparkstadion;Juventus,Turin,Italy,Allianz Stadium;AC Milan,Milan,Italy,San Siro;Roma,Rome,Italy,Stadio Olimpico;Napoli,Naples,Italy,Stadio Diego Armando Maradona;Fiorentina,Florence,Italy,Stadio Artemio Franchi;Paris Saint-Germain,Paris,France,Parc des Princes;Marseille,Marseille,France,Stade Vélodrome;Ajax,Amsterdam,Netherlands,Johan Cruyff Arena;Feyenoord,Rotterdam,Netherlands,De Kuip;PSV,Eindhoven,Netherlands,Philips Stadion;Benfica,Lisbon,Portugal,Estádio da Luz;Porto,Porto,Portugal,Estádio do Dragão;Sporting CP,Lisbon,Portugal,Estádio José Alvalade;Celtic,Glasgow,Scotland,Celtic Park;Rangers,Glasgow,Scotland,Ibrox;Boca Juniors,Buenos Aires,Argentina,La Bombonera;River Plate,Buenos Aires,Argentina,El Monumental;Galatasaray,Istanbul,Turkey,Rams Park`);
+const PL=[['Goalkeeper','Buffon,Italy;Neuer,Germany;Casillas,Spain;Courtois,Belgium;Alisson,Brazil;Ederson,Brazil;Oblak,Slovenia;Čech,Czech Republic;Yashin,Soviet Union;Schmeichel,Denmark;Donnarumma,Italy;Emiliano Martínez,Argentina;Lloris,France;Navas,Costa Rica'],
+['Defender','Van Dijk,Netherlands;Sergio Ramos,Spain;Maldini,Italy;Cannavaro,Italy;Beckenbauer,Germany;Roberto Carlos,Brazil;Cafu,Brazil;Puyol,Spain;Thiago Silva,Brazil;Rúben Dias,Portugal;Hakimi,Morocco;Alphonso Davies,Canada;John Terry,England;Vidić,Serbia;Chiellini,Italy;Koulibaly,Senegal'],
+['Midfielder','Modrić,Croatia;De Bruyne,Belgium;Xavi,Spain;Iniesta,Spain;Zidane,France;Pirlo,Italy;Kroos,Germany;Rodri,Spain;Bellingham,England;Pedri,Spain;Gerrard,England;Kanté,France;Valverde,Uruguay;Ødegaard,Norway;Bruno Fernandes,Portugal;Vitinha,Portugal;Kaká,Brazil;Nedvěd,Czech Republic;Yaya Touré,Ivory Coast;Essien,Ghana'],
+['Forward','Messi,Argentina;Cristiano Ronaldo,Portugal;Mbappé,France;Haaland,Norway;Salah,Egypt;Kane,England;Son Heung-min,South Korea;Neymar,Brazil;Lewandowski,Poland;Suárez,Uruguay;Ibrahimović,Sweden;Drogba,Ivory Coast;Eto\'o,Cameroon;Henry,France;Shevchenko,Ukraine;Mané,Senegal;Weah,Liberia;Bale,Wales;Van Persie,Netherlands;Osimhen,Nigeria']].flatMap(([p,s])=>R(s).map(x=>[...x,p]));
+let seed=7;const rnd=n=>(seed=(seed*48271)%2147483647)%n;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const out=[];
+const add=(rows,col,cat,diff,text,pool)=>rows.forEach(r=>{
+ const ans=r[col],o=mix([ans,...mix([...new Set(pool||rows.map(x=>x[col]))].filter(v=>v!==ans)).slice(0,3)]);
+ out.push({category:cat,difficulty:diff,q:text(r),o,a:o.indexOf(ans)});});
+add(CLUB,1,'Clubs','Easy',r=>`In which city is ${r[0]}'s home ground?`);
+add(CLUB,2,'Clubs','Easy',r=>`In which country is the club ${r[0]} based?`);
+add(CLUB,3,'Stadiums','Medium',r=>`Which stadium is associated with ${r[0]}?`);
+add(PL,1,'Players','Easy',r=>`Which country is ${r[0]} from?`);
+add(PL,2,'Players','Easy',r=>`What is ${r[0]}'s main position?`,['Goalkeeper','Defender','Midfielder','Forward']);
+for(const [T,n] of [[WC,"men's World Cup"],[EU,"men's European Championship"]]){
+ add(T,1,'History','Hard',r=>`Who hosted the ${r[0]} ${n}?`);
+ add(T,2,'History','Medium',r=>`Who won the ${r[0]} ${n}?`);
+ add(T,3,'History','Hard',r=>`Who finished runners-up at the ${r[0]} ${n}?`);}
+add(CL,1,'Champions League','Hard',r=>`Who won the ${r[0]} European Cup / Champions League final?`);
+add(CL,2,'Champions League','Hard',r=>`Who lost the ${r[0]} European Cup / Champions League final?`);
+const rank={Easy:0,Medium:1,Hard:2};
+return mix(out).sort((a,b)=>rank[a.difficulty]-rank[b.difficulty]);
+})();
+const TOTAL=Math.floor(QUESTION_BANK.length/10),KEY="football-brain-progress-v2",app=document.getElementById("app");
+let p={unlockedLevel:1,completed:[]},level,cur,score,left,timer,done;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.completed))p=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}};
+const $=id=>document.getElementById(id);
+function btn(text,cls,fn,box=app){const b=document.createElement("button");b.textContent=text;b.className=cls;b.onclick=fn;box.appendChild(b);return b}
 function home(){
-  clearInterval(timer);
-
-  app.innerHTML=`
-    <h2>⚽ Football Brain</h2>
-    <p class="small">100 Levels • 10 Questions Each</p>
-    <h3>Unlocked: ${unlockedLevel}/100</h3>
-    <div id="levels"></div>
-  `;
-
-  const container=document.getElementById("levels");
-
-  for(let n=1;n<=100;n++){
-    let b=document.createElement("button");
-
-    b.textContent=n<=unlockedLevel
-      ? "⚽ Level "+n
-      : "🔒 Level "+n;
-
-    b.disabled=n>unlockedLevel;
-
-    b.onclick=()=>startLevel(n);
-
-    container.appendChild(b);
-  }
+ clearInterval(timer);
+ app.innerHTML=`<p>${QUESTION_BANK.length} unique questions · ${TOTAL} levels. Score 7/10 to unlock the next level. 20 seconds per question.</p>`;
+ btn("▶ CONTINUE","wide gold",()=>start(Math.min(p.unlockedLevel,TOTAL)));
+ const g=document.createElement("div");g.className="grid";app.appendChild(g);
+ for(let n=1;n<=TOTAL;n++){const ok=p.completed.includes(n);btn(ok?"✓ "+n:n,ok?"done":"",()=>start(n),g).disabled=n>p.unlockedLevel}
+ let sure=false;const r=btn("Reset all progress","wide",()=>{if(!sure){sure=true;r.textContent="Tap again to confirm reset";return}p={unlockedLevel:1,completed:[]};save();home()});
 }
-
-function chooseLevel(c){
-  category=c;
-  app.innerHTML="<h2>"+c+"</h2><p class='small'>Choose difficulty</p>";
-  ["Easy","Medium","Hard"].forEach(l=>{
-    let b=document.createElement("button");
-    b.className="primary";b.textContent=l;
-    b.onclick=()=>start(l);
-    app.appendChild(b);
-  });
-  let back=document.createElement("button");back.textContent="← Back";back.onclick=home;app.appendChild(back);
-}
-
-function startLevel(n){
-  levelNumber=n;
-  category="Mixed Football";
-
-  // Each level gets its own 10-question section
-  const start=(n-1)*10;
-  questions=questionDeck.slice(start,start+10);
-
-  current=0;
-  score=0;
-  seconds=20;
-
-  if(questions.length!==10){
-    app.innerHTML=`
-      <h2>More questions needed!</h2>
-      <p>We need 1,000 unique questions for 100 levels.</p>
-      <button onclick="home()">Back</button>
-    `;
-    return;
-  }
-
-  show();
-}
-
+function start(n){level=n;cur=0;score=0;show()}
 function show(){
-  clearInterval(timer);
-  answered=false;
-
-  seconds=Math.max(10,20-Math.floor((levelNumber-1)/5));
-
-  let q=questions[current];
-
-  app.innerHTML=`
-    <p class="small">Football Brain • Level ${levelNumber}</p>
-    <p class="small">${category}</p>
-    <p class="small">Question ${current+1} / 10</p>
-    <div id="progress">
-      <div id="bar"></div>
-    </div>
-    <p id="timer">⏱ ${seconds} seconds</p>
-    <h3 id="question"></h3>
-    <div id="answers"></div>
-    <p id="feedback" class="small"></p>
-    <p id="score">Score: ${score}</p>
-  `;
-
-  document.getElementById("question").textContent=q[0];
-
-  q[1].forEach((a,i)=>{
-    let b=document.createElement("button");
-    b.textContent=a;
-    b.onclick=()=>answer(i);
-    document.getElementById("answers").appendChild(b);
-  });
-
-  timer=setInterval(()=>{
-    seconds--;
-    document.getElementById("timer").textContent="⏱ "+seconds+" seconds";
-    if(seconds<=0){
-      clearInterval(timer);
-      answer(-1);
-    }
-  },1000);
+ clearInterval(timer);done=false;left=20;const q=QUESTION_BANK[(level-1)*10+cur];
+ app.innerHTML=`<div class="row"><span>LEVEL ${level} · ${q.difficulty}</span><b id="time">20s</b></div><div class="row"><span>Question ${cur+1} / 10</span><span id="score">Score: ${score}</span></div><h2></h2><div id="opts"></div><p id="msg"></p>`;
+ app.querySelector("h2").textContent=q.q;
+ q.o.forEach((o,i)=>btn(o,"option",()=>answer(i),$("opts")));
+ btn("Quit level","wide",home);
+ timer=setInterval(()=>{$("time").textContent=--left+"s";if(left<=0)answer(-1)},1000);
 }
-
 function answer(i){
-  if(answered)return;
-  answered=true;
-  clearInterval(timer);
-  let q=questions[current];
-  document.querySelectorAll("#answers button").forEach((b,j)=>{
-    b.disabled=true;
-    if(j===q[2])b.style.background="#188c50";
-    if(j===i&&i!==q[2])b.style.background="#a83d45";
-  });
-  if(i===q[2]){
-    score++;
-    document.getElementById("feedback").textContent="✅ Correct!";
-  } else {
-    document.getElementById("feedback").textContent="Correct answer: "+q[1][q[2]];
-  }
-  document.getElementById("score").textContent="Score: "+score;
-  let next=document.createElement("button");
-  next.className="primary";
-  next.textContent=current===9?"See Results":"Next Question";
-  next.onclick=()=>{
-    current++;
-    if(current===10)result();
-    else show();
-  };
-  app.appendChild(next);
+ if(done)return;done=true;clearInterval(timer);
+ const q=QUESTION_BANK[(level-1)*10+cur],b=[...$("opts").children];
+ b.forEach(x=>x.disabled=true);b[q.a].classList.add("correct");
+ if(i===q.a)score++;else if(i>=0)b[i].classList.add("wrong");
+ $("msg").textContent=i===q.a?"✅ Correct!":(i<0?"⏰ Time up! ":"❌ ")+"Correct answer: "+q.o[q.a];
+ $("score").textContent="Score: "+score;
+ btn(cur<9?"NEXT QUESTION →":"SEE RESULT","wide gold",()=>{if(cur<9){cur++;show()}else finish()});
 }
-
-function result(){
-  clearInterval(timer);
-
-  let passed=score>=7;
-
-  if(passed && levelNumber===unlockedLevel && unlockedLevel<100){
-    unlockedLevel++;
-    localStorage.setItem(
-      "fb-unlocked-level",
-      unlockedLevel
-    );
-  }
-
-  app.innerHTML=`
-    <h2>🏆 Level ${levelNumber} Completed!</h2>
-    <h1 style="text-align:center;color:#39e879">
-      ${score}/10
-    </h1>
-    <p class="small">${score*10}% correct</p>
-    <h3>${passed ? "🎉 Level Passed!" : "Try Again!"}</h3>
-    <p class="small">
-      ${passed
-        ? levelNumber===100
-          ? "Congratulations! You completed all 100 levels!"
-          : "Next level unlocked!"
-        : "You need at least 7 correct answers to unlock the next level."}
-    </p>
-    <p class="small">Unlocked levels: ${unlockedLevel}/100</p>
-  `;
-
-  let b=document.createElement("button");
-  b.className="primary";
-  b.textContent="Play Again";
-  b.onclick=()=>startLevel(levelNumber);
-  app.appendChild(b);
-
-  if(passed && levelNumber<100){
-    let next=document.createElement("button");
-    next.textContent="Next Level";
-    next.onclick=()=>startLevel(levelNumber+1);
-    app.appendChild(next);
-  }
-
-  let c=document.createElement("button");
-  c.textContent="All Levels";
-  c.onclick=home;
-  app.appendChild(c);
+function finish(){
+ const pass=score>=7;
+ if(pass){if(!p.completed.includes(level))p.completed.push(level);p.unlockedLevel=Math.max(p.unlockedLevel,Math.min(level+1,TOTAL));save()}
+ app.innerHTML=`<h2>${score}/10 · ${pass?(level===TOTAL?"🏆 CHAMPION!":"🎉 LEVEL PASSED!"):"TRY AGAIN"}</h2>`;
+ btn(pass&&level<TOTAL?"Next level":"Play again","wide gold",()=>start(pass&&level<TOTAL?level+1:level));
+ btn("Back to levels","wide",home);
 }
-
 home();
-</script>
-</body>
-</html>
+</script></body></html>
