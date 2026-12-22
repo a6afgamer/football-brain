@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Brain</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header { text-align: center; padding: 25px 0; }
+header h1 { color: #39e879; font-size: 32px; }
+header p { color: #b9c5cc; }
+.container {
+  max-width: 480px;
+  margin: auto;
+  background: #202e38;
+  padding: 22px;
+  border-radius: 18px;
+}
+h2 { text-align: center; }
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 7px 0;
+  border: 0;
+  border-radius: 10px;
+  background: #39e879;
+  color: #102018;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:disabled { opacity: .7; }
+.secondary {
+  background: #344651;
+  color: white;
+}
+#feedback { text-align: center; font-weight: bold; }
+#score { text-align: center; color: #39e879; }
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ FOOTBALL BRAIN</h1>
+<p>How much do you know about football?</p>
+</header>
+
+<div class="container">
+<h2 id="category">International Football</h2>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="feedback"></p>
+<p id="score">Score: 0</p>
+<button id="next" onclick="nextQuestion()" hidden>Next Question</button>
+</div>
+
+<script>
+const questions = [
+{
+category:"Cristiano Ronaldo",
+q:"Which country does Cristiano Ronaldo represent?",
+a:["Spain","Portugal","Brazil","France"],c:1
+},
+{
+category:"Lionel Messi",
+q:"Which country won the 2022 FIFA World Cup with Messi?",
+a:["Argentina","Brazil","France","Germany"],c:0
+},
+{
+category:"Real Madrid",
+q:"What is Real Madrid's home stadium?",
+a:["Camp Nou","Old Trafford","Santiago Bernabeu","Anfield"],c:2
+},
+{
+category:"Barcelona",
+q:"What is Barcelona's famous nickname?",
+a:["The Blues","The Reds","The Red Devils","Barca"],c:3
+},
+{
+category:"Manchester United",
+q:"What is Manchester United's home stadium?",
+a:["Wembley","Old Trafford","Emirates","Anfield"],c:1
+},
+{
+category:"Champions League",
+q:"Which trophy is awarded to the UEFA Champions League winner?",
+a:["Golden Boot","European Cup","FA Cup","World Cup"],c:1
+},
+{
+category:"FIFA World Cup",
+q:"Which country won the 2018 FIFA World Cup?",
+a:["Croatia","Germany","France","Argentina"],c:2
+},
+{
+category:"Premier League",
+q:"Which country is the Premier League based in?",
+a:["Italy","England","Spain","Germany"],c:1
+},
+{
+category:"Football Legends",
+q:"Which player was known as the King of Football?",
+a:["Pele","Zidane","Beckham","Xavi"],c:0
+},
+{
+category:"Guess the Player",
+q:"Who is famous for the nickname CR7?",
+a:["Neymar","Mbappe","Cristiano Ronaldo","Messi"],c:2
+}
+];
+
+let current = 0;
+let points = 0;
+
+function showQuestion() {
+ const q = questions[current];
+ document.getElementById("category").textContent = q.category;
+ document.getElementById("question").textContent =
+   (current+1)+"/"+questions.length+" - "+q.q;
+ document.getElementById("answers").innerHTML = "";
+ document.getElementById("feedback").textContent = "";
+ document.getElementById("next").hidden = true;
+
+ q.a.forEach((answer,index) => {
+   const btn = document.createElement("button");
+   btn.className = "secondary";
+   btn.textContent = answer;
+   btn.onclick = () => checkAnswer(index);
+   document.getElementById("answers").appendChild(btn);
+ });
+ document.getElementById("score").textContent = "Score: "+points;
+}
+
+function checkAnswer(index) {
+ const q = questions[current];
+ document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
+ if(index === q.c) {
+   points++;
+   document.getElementById("feedback").textContent = "✅ Correct!";
+ } else {
+   document.getElementById("feedback").textContent =
+     "❌ Correct answer: "+q.a[q.c];
+ }
+ document.getElementById("score").textContent = "Score: "+points;
+ document.getElementById("next").hidden = false;
+}
+
+function nextQuestion() {
+ current++;
+ if(current < questions.length) {
+   showQuestion();
+ } else {
+   document.querySelector(".container").innerHTML =
+     "<h2>🏆 Quiz Completed!</h2><h3 style='text-align:center'>Your score: "+
+     points+"/"+questions.length+"</h3><button onclick='location.reload()'>Play Again</button>";
+ }
+}
+showQuestion();
+</script>
+</body>
+</html>
