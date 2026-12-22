@@ -179,10 +179,17 @@ app.appendChild(b);
 let back=document.createElement("button");back.textContent="← Back";back.onclick=home;app.appendChild(back);
 }
 function start(l){
-level=l;score=0;current=0;
-let pool=bank[category].filter(q=>q[3]===level);
-questions=pool.sort(()=>Math.random()-.5).slice(0,10);
-show();
+  level=l;
+  score=0;
+  current=0;
+
+  // Select all 10 questions from the category
+  questions=[...bank[category]];
+
+  // Shuffle questions randomly
+  questions.sort(()=>Math.random()-0.5);
+
+  show();
 }
 function show(){
 clearInterval(timer);answered=false;seconds=level==="Easy"?20:level==="Medium"?15:10;
